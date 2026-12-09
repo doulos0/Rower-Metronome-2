@@ -11,6 +11,8 @@ import {
   strokePhaseLabel,
   subPhaseLabel,
 } from './kinematics';
+import { PWAInstallButton } from './PWAInstallButton';
+import { useWakeLock } from './useWakeLock';
 
 const PRESET_SPMS = [22, 24, 26, 28, 30, 32, 34, 36];
 
@@ -48,6 +50,9 @@ export default function App() {
   const [running, setRunningState] = useState<boolean>(true);
   const [showHandlePath, setShowHandlePath] = useState<boolean>(true);
   const showHandlePathRef = useRef<boolean>(true);
+
+  // Keep Android/Pixel screen awake during active workouts
+  useWakeLock(running);
 
   const [hud, setHud] = useState<HudState>(() => {
     const pose = engineRef.current!.currentPose();
@@ -279,20 +284,20 @@ export default function App() {
   const elapsedFormatted = formatElapsed(hud.elapsedWholeSecs);
 
   return (
-    <main className="flex h-dvh w-screen flex-col bg-[#101318] px-[14px] py-[14px] text-white select-none min-[560px]:px-[18px]">
+    <main className="safe-area-shell flex h-dvh w-screen flex-col bg-[#101318] text-white select-none">
       {/* 1. Top Telemetry & Phase Header */}
-      <header className="flex shrink-0 items-center justify-between gap-2">
-        <div className="flex items-center">
+      <header className="flex shrink-0 items-center justify-between gap-1.5">
+        <div className="flex min-w-0 items-center">
           {/* Big SPM readout */}
-          <div className="flex items-center gap-2">
-            <span className="text-[46px] leading-none font-bold tracking-tight text-white tabular-nums min-[560px]:text-[56px]">
+          <div className="flex items-center gap-1.5 min-[560px]:gap-2">
+            <span className="text-[40px] leading-none font-bold tracking-tight text-white tabular-nums min-[440px]:text-[46px] min-[560px]:text-[56px]">
               {spm.toFixed(0)}
             </span>
-            <div className="flex flex-col pt-1 min-[560px]:pt-2">
-              <span className="text-[16px] leading-tight font-bold text-[#9ca8ba] min-[560px]:text-[20px]">
+            <div className="flex flex-col pt-0.5 min-[560px]:pt-2">
+              <span className="text-[14px] leading-tight font-bold text-[#9ca8ba] min-[440px]:text-[16px] min-[560px]:text-[20px]">
                 SPM
               </span>
-              <span className="text-[13px] leading-tight text-[#707c8e] tabular-nums">
+              <span className="text-[12px] leading-tight text-[#707c8e] tabular-nums min-[440px]:text-[13px]">
                 1 : {recoveryRatio}
               </span>
             </div>
@@ -300,27 +305,27 @@ export default function App() {
 
           {/* Phase badge & active form cue */}
           <div
-            className={`ml-3 flex min-w-[120px] flex-col rounded-[10px] border-[1.5px] px-[14px] py-[6px] min-[560px]:ml-7 min-[560px]:min-w-[148px] ${
+            className={`ml-2 flex min-w-[96px] flex-col rounded-[10px] border-[1.5px] px-[10px] py-[5px] min-[440px]:ml-3 min-[440px]:min-w-[114px] min-[440px]:px-[12px] min-[440px]:py-[6px] min-[560px]:ml-7 min-[560px]:min-w-[148px] min-[560px]:px-[14px] ${
               isDrive
                 ? 'border-[#00e298] bg-[#00e298]/[0.11]'
                 : 'border-[#529eff] bg-[#529eff]/[0.11]'
             }`}
           >
             <span
-              className={`text-[20px] leading-tight font-bold min-[560px]:text-[24px] ${
+              className={`text-[16px] leading-tight font-bold min-[440px]:text-[19px] min-[560px]:text-[24px] ${
                 isDrive ? 'text-[#00e298]' : 'text-[#529eff]'
               }`}
             >
               {strokePhaseLabel(hud.phase)}
             </span>
-            <span className="text-[12px] leading-tight font-bold text-[#c8d4e4]">
+            <span className="text-[11px] leading-tight font-bold text-[#c8d4e4] min-[440px]:text-[12px]">
               {subPhaseLabel(hud.subPhase)}
             </span>
           </div>
         </div>
 
-        {/* Right-aligned session counters & guide toggle */}
-        <div className="flex items-center gap-4">
+        {/* Right-aligned session counters, install action & guide toggle */}
+        <div className="flex shrink-0 items-center gap-1.5 min-[560px]:gap-3">
           <div className="hidden flex-col items-end min-[560px]:flex">
             <span className="text-[15px] text-[#b4c0d2] tabular-nums">
               {elapsedFormatted} &nbsp;•&nbsp; {hud.strokeCount} strokes
@@ -330,10 +335,12 @@ export default function App() {
             </span>
           </div>
 
+          <PWAInstallButton />
+
           <button
             type="button"
             onClick={toggleHandlePath}
-            className={`h-[34px] w-[84px] shrink-0 cursor-pointer rounded-[8px] bg-[#1c212a] text-[13px] font-medium transition-colors hover:bg-[#252c38] ${
+            className={`h-[34px] w-[70px] shrink-0 cursor-pointer rounded-[8px] bg-[#1c212a] text-[12px] font-medium transition-colors hover:bg-[#252c38] min-[440px]:w-[78px] min-[440px]:text-[13px] min-[560px]:w-[84px] ${
               showHandlePath ? 'text-[#d2e0f0]' : 'text-[#788496]'
             }`}
           >

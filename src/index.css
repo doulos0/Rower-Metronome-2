@@ -18,6 +18,20 @@ body,
     sans-serif;
 }
 
+.safe-area-shell {
+  padding-top: max(14px, env(safe-area-inset-top));
+  padding-bottom: max(14px, env(safe-area-inset-bottom));
+  padding-left: max(14px, env(safe-area-inset-left));
+  padding-right: max(14px, env(safe-area-inset-right));
+}
+
+@media (min-width: 560px) {
+  .safe-area-shell {
+    padding-left: max(18px, env(safe-area-inset-left));
+    padding-right: max(18px, env(safe-area-inset-right));
+  }
+}
+
 /* Custom dark slider matching egui slider look */
 input[type='range'].erg-slider {
   -webkit-appearance: none;
